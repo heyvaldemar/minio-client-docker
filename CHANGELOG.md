@@ -9,6 +9,14 @@ the pipeline that builds it.
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-02
+
+### Added
+
+- SPDX and CycloneDX SBOMs for each architecture, and an OpenVEX document for each architecture and for the index, attached to every published image as cosign attestations signed by the publish workflow's identity. The VEX starts honest: every finding nobody has reviewed is `under_investigation`; `vex/decisions.json` holds the reviews. The same as heyvaldemar/aws-kubectl-docker 2.3.3.
+- `scripts/verify-release.sh`, the README's verification commands as a script, and a test that fails when the README and the script disagree. A rehearsal workflow runs the SBOM and VEX steps on a copy of the published image on every pull request that changes them.
+- No image, tag or contract changes: the attestations are added beside the signature after the tags are named, and a failure to attach them fails the job without moving a tag. Each architecture's image also gets its own signature.
+
 ### Security
 
 - **`golang:1.27-trixie` was rebuilt upstream**; the pin moved from `sha256:f18c3d73a184…` to `sha256:0f82c58710c4…`. Same tag and the same toolchain inside (`GOLANG_VERSION=1.27.4`), a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
@@ -67,7 +75,8 @@ the pipeline that builds it.
 
 - **The MinIO secret key is not on a command line.** Bitnami's `libminioclient.sh` configures its aliases with `mc alias set <alias> <url> <user> <secret key>`, the secret key in `mc`'s arguments, where every user on the host reads it with `ps`. Given three arguments, `mc` reads the secret key from stdin instead, so the script now hands it over that way from bash's own `printf`. It is the second file changed from Bitnami's: `bitnami/NOTICE` says so, and `tests/vendored-scripts.sh` requires each changed file to differ by exactly its `tests/<name>.diff`. The drop-in test's own `mc alias set` does the same, against both images.
 
-[Unreleased]: https://github.com/heyvaldemar/minio-client-docker/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/heyvaldemar/minio-client-docker/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/heyvaldemar/minio-client-docker/releases/tag/v1.0.4
 [1.0.3]: https://github.com/heyvaldemar/minio-client-docker/releases/tag/v1.0.3
 [1.0.2]: https://github.com/heyvaldemar/minio-client-docker/releases/tag/v1.0.2
 [1.0.1]: https://github.com/heyvaldemar/minio-client-docker/releases/tag/v1.0.1
