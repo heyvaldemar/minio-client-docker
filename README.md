@@ -126,28 +126,53 @@ Each test is shown the breaks it exists for (`tests/plants.tsv`, twenty of them,
 - **mc is built from source**, cloned at its release tag and refused unless the tag names the commit pinned in the `Dockerfile`. go.sum checks every Go module the build downloads.
 - The Go image (Go 1.27 on Debian 13) and Debian 13 slim are each pinned by digest. Dependabot moves the digests by pull request, gated by the full build and tests.
 - Every package is brought to the newest version Debian's security archive has at build time, the base's own included.
-- Every published digest is signed with cosign, keyless, by this repository's workflow. A tag never names an unsigned image: the build pushes by digest with no tag, the image is signed, then attested, its signature is checked on Docker Hub, and only then do the tags point at it; a run that cannot sign names nothing. Afterwards every tag is read back from Docker Hub, and the run fails if the digest it names has no signature that verifies as this workflow. Before anything is published, a `signing` job runs the same steps on a local registry with each failure planted (the attestation failing, signing failing or silently skipped, so that no tag is created and `latest` stays on the earlier signed image, a tag moved to an image this workflow did not sign). SBOM (SPDX) and SLSA provenance are attached, and build provenance is attested in [GitHub Attestations](https://github.com/heyvaldemar/minio-client-docker/attestations).
+- Every published digest is signed with cosign, keyless, by this repository's workflow. A tag never names an unsigned image: the build pushes by digest with no tag, the image is signed, then attested, its signature is checked on Docker Hub, and only then do the tags point at it; a run that cannot sign names nothing. Afterwards every tag is read back from Docker Hub, and the run fails if the digest it names has no signature that verifies as this workflow. Before anything is published, a `signing` job runs the same steps on a local registry with each failure planted (the attestation failing, signing failing or silently skipped, so that no tag is created and `latest` stays on the earlier signed image, a tag moved to an image this workflow did not sign). BuildKit attaches an SPDX SBOM and SLSA provenance, an SPDX and a CycloneDX SBOM and an OpenVEX document are attached as signed attestations (see below), and build provenance is attested in [GitHub Attestations](https://github.com/heyvaldemar/minio-client-docker/attestations).
 - Trivy scans every published image, Debian's packages and the Go modules inside mc, and reports critical and high fixable findings to the Security tab.
 - Every GitHub Action is pinned to a commit SHA, except the SLSA generator, which `release-assets.yml` calls by tag (`@v2.1.0`) because it verifies its own reference at run time and refuses a SHA.
 
+### Verifying signatures, SBOMs and the VEX
+
+Everything below runs on a machine that has nothing from this repository. Install [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), [grype](https://github.com/anchore/grype#installation) and `jq`. The commands are the ones [`scripts/verify-release.sh`](scripts/verify-release.sh) runs, and a test fails if this page and the script disagree. Images published before release 1.0.4 carry the signature but not the SBOM and VEX attestations; `cosign verify-attestation` finds nothing on them.
+
+Name the tag, and the three digests it points at:
+
 ```bash
-cosign verify heyvaldemar/minio-client:2025.8.13 \
-  --certificate-identity-regexp "https://github.com/heyvaldemar/minio-client-docker/.*" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+IMAGE=heyvaldemar/minio-client
+TAG=2025.8.13
+ISSUER=https://token.actions.githubusercontent.com
+ID_REGEXP='^https://github.com/heyvaldemar/minio-client-docker/.github/workflows/publish.yml@refs/(heads/main|tags/v.+)$'
+INDEX="$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{.Manifest.Digest}}')"
+AMD64="$(docker buildx imagetools inspect "$IMAGE:$TAG" --raw | jq -r '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest')"
+ARM64="$(docker buildx imagetools inspect "$IMAGE:$TAG" --raw | jq -r '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "arm64") | .digest')"
 ```
 
-## Licences
+**The signature.** It must verify as this repository's `publish.yml`, on `main` or on a release tag, and nothing else:
 
-- **mc** is MinIO's, under the GNU AGPL v3 (or later). Its licence, CREDITS and NOTICE are in the image under `/opt/bitnami/minio-client/licenses`, beside the patch this image applies, `mc-go-modules.patch`. The source of the mc in an image is named by the image's labels:
-  - `io.heyvaldemar.mc.source` is mc's commit;
-  - `io.heyvaldemar.mc.patch` is the patch at this repository's commit;
-  - `org.opencontainers.image.source` and `org.opencontainers.image.revision` name that commit.
+```bash
+cosign verify "$IMAGE:$TAG" --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER"
+```
 
-  Every release of this repository carries the patch and the `Dockerfile` in its signed archive.
-- **Bitnami's scripts** under `bitnami/scripts` are Broadcom's, under the Apache License 2.0 in [`bitnami/LICENSE`](bitnami/LICENSE); [`bitnami/NOTICE`](bitnami/NOTICE) names their source and the one change.
-- **This repository's own files** are MIT.
+**The signature and the attestations on each architecture.** Each architecture's image carries its own signature. The SBOMs (`spdxjson`, `cyclonedx`) and the VEX (`openvex`) are attestations signed by the same identity:
 
-MinIO is a trademark of MinIO, Inc. Bitnami is a trademark of Broadcom. Both names are used here only to say what this image works with and replaces.
+```bash
+for DIGEST in "$AMD64" "$ARM64"; do
+  cosign verify "$IMAGE@$DIGEST" --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER"
+  for TYPE in spdxjson cyclonedx openvex; do
+    cosign verify-attestation "$IMAGE@$DIGEST" --type "$TYPE" --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER"
+  done
+done
+cosign verify-attestation "$IMAGE@$INDEX" --type openvex --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER"
+```
+
+**The scanner, with and without the VEX.** The VEX is a file you can take out of the attestation (the newest, if a re-run attached more than one):
+
+```bash
+cosign verify-attestation "$IMAGE@$AMD64" --type openvex --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER" | jq -rs '.[-1].payload' | base64 -d | jq '.predicate' > vex.openvex.json
+grype "$IMAGE@$AMD64"
+grype "$IMAGE@$AMD64" --vex vex.openvex.json
+```
+
+The VEX is honest about what has been reviewed: a finding nobody has reviewed is `under_investigation`, and the VEX never says better ([`vex/decisions.json`](vex/decisions.json) holds only what a person decided and why). To read an SBOM, take `.predicate` out of the `spdxjson` or `cyclonedx` attestation the way the VEX is taken out above.
 
 ## Build it yourself
 
