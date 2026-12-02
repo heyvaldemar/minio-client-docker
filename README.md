@@ -3,6 +3,7 @@
 [![Publish Docker Image](https://github.com/heyvaldemar/minio-client-docker/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/heyvaldemar/minio-client-docker/actions/workflows/publish.yml)
 [![Docker Pulls](https://img.shields.io/docker/pulls/heyvaldemar/minio-client.svg)](https://hub.docker.com/r/heyvaldemar/minio-client)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/heyvaldemar/minio-client-docker/badge)](https://scorecard.dev/viewer/?uri=github.com/heyvaldemar/minio-client-docker)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17385/badge)](https://www.bestpractices.dev/projects/17385)
 [![Licences: MIT, mc AGPL-3.0](https://img.shields.io/badge/licences-MIT%20%7C%20mc%20AGPL--3.0-blue.svg)](#licences)
 
 mc, the MinIO Client, from its last release, rebuilt every week, signed, and laid out like `bitnami/minio-client`, so a Job, a compose service or a script written for that image runs on this one unchanged. Not affiliated with or endorsed by MinIO, Inc. or Broadcom.
