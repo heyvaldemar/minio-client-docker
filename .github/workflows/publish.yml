@@ -177,7 +177,7 @@ jobs:
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: "v2.6.1"
+          cosign-release: "v2.6.6"
 
       - name: Throwaway keys, and an image for each case in the local registry
         id: setup
@@ -357,7 +357,7 @@ jobs:
         if: steps.creds.outputs.publish == 'true'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: "v2.6.1"
+          cosign-release: "v2.6.6"
 
       # PUSHED BY DIGEST, NAMED ONLY ONCE IT IS SIGNED. The push carries no
       # tag: the image exists on Docker Hub under its digest alone, and the
