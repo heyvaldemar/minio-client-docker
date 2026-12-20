@@ -24,7 +24,7 @@
 # release and its commit; the release tag carries `.rebuild`, because these
 # are not MinIO's bytes. scripts/bump-modules.sh writes the patch again.
 # ──────────────────────────────────────────────────────────────────────────────
-FROM --platform=$BUILDPLATFORM golang:1.27-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50 AS build
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -70,7 +70,7 @@ RUN set -euo pipefail; \
 # beside mc (CA certificates, jq, procps) and Bitnami's own scripts from
 # bitnami/scripts.
 # ──────────────────────────────────────────────────────────────────────────────
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS final
+FROM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS final
 
 ARG TARGETARCH
 ARG MC=RELEASE.2025-08-13T08-35-41Z:7394ce0dd2a80935aded936b09fa12cbb3cb8096

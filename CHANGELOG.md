@@ -9,6 +9,11 @@ the pipeline that builds it.
 
 ## [Unreleased]
 
+### Security
+
+- **`golang:1.27-trixie` was rebuilt upstream**; the pin moved from `sha256:0927a69e8e51…` to `sha256:9e90ede802d8…`. Same tag and the same toolchain inside (`GOLANG_VERSION=1.27.5`), a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
+- **`debian:trixie-slim` was rebuilt upstream**; the pin moved from `sha256:8aa5a7bf5a19…` to `sha256:353279db7fe2…`. Same tag, a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
+
 ## [1.0.5] - 2026-12-08
 
 ### Added
