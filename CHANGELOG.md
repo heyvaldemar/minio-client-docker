@@ -9,6 +9,10 @@ the pipeline that builds it.
 
 ## [Unreleased]
 
+### Security
+
+- **`golang.org/x/net` moves from v0.62.0 to v0.64.0 in mc** (`patches/mc-go-modules.patch`, raised by the steps of `scripts/bump-modules.sh`), for CVE-2026-97044 (HIGH, denial of service in `net/http`), which stopped the weekly rebuild of 21 December at the CVE gate. Go's minimal version selection raises `x/sys` to v0.50.0, `x/term` to v0.48.0, `x/text` to v0.44.0, `x/crypto` to v0.60.0 and `x/sync` to v0.25.0 with it. mc builds and its unit tests pass with Go 1.27.5.
+
 ## [1.0.5] - 2026-12-08
 
 ### Added
