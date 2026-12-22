@@ -11,9 +11,7 @@ the pipeline that builds it.
 
 ### Security
 
-- **`golang.org/x/net` moves from v0.62.0 to v0.64.0 in mc** (`patches/mc-go-modules.patch`, raised with `scripts/bump-modules.sh golang.org/x/net@v0.64.0`), for CVE-2026-97044 (HIGH, denial of service in `net/http`), which stopped the weekly rebuild of 21 December at the CVE gate. Go's minimal version selection raises `x/sys` to v0.50.0, `x/term` to v0.48.0, `x/text` to v0.44.0, `x/crypto` to v0.60.0 and `x/sync` to v0.25.0 with it. mc builds and its unit tests pass in the pinned Go image.
-- **`golang:1.27-trixie` was rebuilt upstream**; the pin moved from `sha256:0927a69e8e51…` to `sha256:9e90ede802d8…`. Same tag and the same toolchain inside (`GOLANG_VERSION=1.27.5`), a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
-- **`debian:trixie-slim` was rebuilt upstream**; the pin moved from `sha256:8aa5a7bf5a19…` to `sha256:faa19aad47c2…`. Same tag, a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
+- **`golang.org/x/net` moves from v0.62.0 to v0.64.0 in mc** (`patches/mc-go-modules.patch`, raised by the steps of `scripts/bump-modules.sh`), for CVE-2026-97044 (HIGH, denial of service in `net/http`), which stopped the weekly rebuild of 21 December at the CVE gate. Go's minimal version selection raises `x/sys` to v0.50.0, `x/term` to v0.48.0, `x/text` to v0.44.0, `x/crypto` to v0.60.0 and `x/sync` to v0.25.0 with it. mc builds and its unit tests pass with Go 1.27.5.
 
 ## [1.0.5] - 2026-12-08
 
