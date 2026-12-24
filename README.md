@@ -193,6 +193,17 @@ docker build -t minio-client:2025.8.13 .
 ./tests/charts-e2e.sh minio-client:2025.8.13      # needs kind and helm
 ```
 
+## Licences
+
+The image is labelled `AGPL-3.0-or-later AND Apache-2.0 AND MIT`. Whose is what; the files named are in `/opt/bitnami/minio-client/licenses` in the image:
+
+| What | Licence | Where the text is |
+|---|---|---|
+| This repository: the `Dockerfile`, the scripts, the tests | MIT | [LICENSE](LICENSE) |
+| mc, the MinIO Client | AGPL-3.0-or-later | `mc-LICENSE`, `mc-NOTICE` and `mc-CREDITS`; its source is the commit named above with `mc-go-modules.patch` |
+| The scripts taken from Bitnami | Apache-2.0 | `bitnami-scripts-LICENSE` and `bitnami-scripts-NOTICE` |
+| Debian's packages | each its own | `/usr/share/doc/<package>/copyright` in the image |
+
 ## Bugs, changes and vulnerabilities
 
 Report a bug or ask for a change in [issues](https://github.com/heyvaldemar/minio-client-docker/issues). Pull requests are welcome: every test above runs on them before anything can merge. Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
