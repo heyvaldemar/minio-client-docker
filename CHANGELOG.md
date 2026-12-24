@@ -9,6 +9,10 @@ the pipeline that builds it.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The links on the Docker Hub page work.** Docker Hub does not know this repository, so `LICENSE`, `SECURITY.md` and every other relative link of the README led to a 404 there. The publish workflow now sends them written out in full, and `tests/docker-hub-page.py` fails when a link leads nowhere or when the page would be longer than the 25,000 bytes Docker Hub keeps.
+
 ### Security
 
 - **`golang:1.27-trixie` was rebuilt upstream**; the pin moved from `sha256:0927a69e8e51…` to `sha256:9e90ede802d8…`. Same tag and the same toolchain inside (`GOLANG_VERSION=1.27.5`), a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
